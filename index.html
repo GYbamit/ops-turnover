@@ -10,13 +10,13 @@
 
       // Initialize Firebase with your config
       const firebaseConfig = {
-    	apiKey: "AIzaSyAYSpKkDqkOtw34ed51EoeFMbuhvcJmHkc",
-  	authDomain: "ops-manila.firebaseapp.com",
-  	projectId: "ops-manila",
-  	storageBucket: "ops-manila.firebasestorage.app",
-  	messagingSenderId: "362005177325",
-  	appId: "1:362005177325:web:130e47f47992089ce03de4",
-  	measurementId: "G-W3VQBSBWY5"
+        apiKey: "AIzaSyAYSpKkDqkOtw34ed51EoeFMbuhvcJmHkc",
+    authDomain: "ops-manila.firebaseapp.com",
+    projectId: "ops-manila",
+    storageBucket: "ops-manila.firebasestorage.app",
+    messagingSenderId: "362005177325",
+    appId: "1:362005177325:web:130e47f47992089ce03de4",
+    measurementId: "G-W3VQBSBWY5"
       };
         
       // Initialize Firebase
@@ -33,15 +33,16 @@
         }
         
         :root {
-            --primary: #2c3e50;
-            --secondary: #34495e;
+            --primary: #1a4b8c;
+            --secondary: #2c5aa0;
             --accent: #3498db;
             --light: #ecf0f1;
-            --dark: #2c3e50;
+            --dark: #0d2d5e;
             --success: #2ecc71;
             --warning: #f39c12;
             --danger: #e74c3c;
             --info: #3498db;
+            --light-blue: #e1f0fa;
         }
         
         body {
@@ -81,9 +82,65 @@
             font-weight: 600;
         }
         
-        .date-time {
+        .time-date-box {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            padding: 15px;
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            min-width: 200px;
+        }
+        
+        .clock {
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        .date {
             font-size: 16px;
+            text-align: center;
             opacity: 0.9;
+        }
+        
+        .header-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .controls-row {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .team-selector {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .team-selector label {
+            font-weight: 600;
+        }
+        
+        .team-dropdown {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            min-width: 120px;
+        }
+        
+        .team-dropdown option {
+            background: var(--primary);
+            color: white;
         }
         
         .shift-toggle {
@@ -242,7 +299,7 @@
         }
         
         .section-header {
-            background: #f8f9fa;
+            background: var(--light-blue);
             padding: 18px 25px;
             display: flex;
             justify-content: space-between;
@@ -575,6 +632,16 @@
                 gap: 20px;
             }
             
+            .header-controls {
+                align-self: stretch;
+            }
+            
+            .controls-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
             .shift-toggle {
                 align-self: stretch;
                 justify-content: space-between;
@@ -613,16 +680,33 @@
         <header>
             <div class="header-info">
                 <h1>Operations Center Handover Report</h1>
-                <div id="current-date" class="date-time">Loading date...</div>
+                <div class="time-date-box">
+                    <div id="current-time" class="clock">23:29:17</div>
+                    <div id="current-date" class="date">Friday, October 10, 2025</div>
+                </div>
             </div>
             
-            <div class="shift-toggle">
-                <button id="day-shift" class="shift-btn active">
-                    <i class="fas fa-sun"></i> Day Shift
-                </button>
-                <button id="night-shift" class="shift-btn">
-                    <i class="fas fa-moon"></i> Night Shift
-                </button>
+            <div class="header-controls">
+                <div class="controls-row">
+                    <div class="team-selector">
+                        <label for="team-select">Team:</label>
+                        <select id="team-select" class="team-dropdown">
+                            <option value="Team A">Team A</option>
+                            <option value="Team B">Team B</option>
+                            <option value="Team C">Team C</option>
+                            <option value="Team D">Team D</option>
+                        </select>
+                    </div>
+                    
+                    <div class="shift-toggle">
+                        <button id="day-shift" class="shift-btn active">
+                            <i class="fas fa-sun"></i> Day Shift
+                        </button>
+                        <button id="night-shift" class="shift-btn">
+                            <i class="fas fa-moon"></i> Night Shift
+                        </button>
+                    </div>
+                </div>
             </div>
             
             <div class="alert-section">
@@ -777,8 +861,10 @@
         
         // DOM elements
         const currentDateEl = document.getElementById('current-date');
+        const currentTimeEl = document.getElementById('current-time');
         const dayShiftBtn = document.getElementById('day-shift');
         const nightShiftBtn = document.getElementById('night-shift');
+        const teamSelect = document.getElementById('team-select');
         const incidentItems = document.getElementById('incident-items');
         const maintenanceItems = document.getElementById('maintenance-items');
         const addButtons = document.querySelectorAll('.add-btn');
@@ -826,20 +912,24 @@
         // Current date and time
         function updateDateTime() {
             const now = new Date();
-            const options = { 
+            const dateOptions = { 
                 weekday: 'long', 
                 year: 'numeric', 
                 month: 'long', 
-                day: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit'
+                day: 'numeric'
             };
-            currentDateEl.textContent = now.toLocaleDateString('en-US', options);
+            currentDateEl.textContent = now.toLocaleDateString('en-US', dateOptions);
+            
+            // 24-hour format time
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            currentTimeEl.textContent = `${hours}:${minutes}:${seconds}`;
         }
         
-        // Update date time immediately and then every minute
+        // Update date time immediately and then every second
         updateDateTime();
-        setInterval(updateDateTime, 60000);
+        setInterval(updateDateTime, 1000);
         
         // Shift toggle functionality
         dayShiftBtn.addEventListener('click', () => {
@@ -852,6 +942,11 @@
             nightShiftBtn.classList.add('active');
             dayShiftBtn.classList.remove('active');
             updateFirebaseShift('Night Shift');
+        });
+        
+        // Team selection functionality
+        teamSelect.addEventListener('change', () => {
+            updateFirebaseTeam(teamSelect.value);
         });
         
         // Add new entry to sections
@@ -1171,6 +1266,15 @@
             showToast(`Shift changed to ${shift}`, 'info');
         }
         
+        // Function to update team in Firebase
+        function updateFirebaseTeam(team) {
+            database.ref('handover/metadata').update({
+                team: team
+            });
+            
+            showToast(`Team changed to ${team}`, 'info');
+        }
+        
         // Function to save the report
         function saveReport() {
             showToast('Report saved successfully!', 'success');
@@ -1197,6 +1301,12 @@
                 dayShiftBtn.style.display = 'none';
             }
             
+            // Style team dropdown for screenshot
+            teamSelect.style.background = "rgba(255, 255, 255, 0.2)";
+            teamSelect.style.color = "white";
+            teamSelect.style.border = "none";
+            teamSelect.style.pointerEvents = "none";
+            
             // Show info toast
             showToast('Preparing screenshot...', 'info');
             
@@ -1222,6 +1332,12 @@
                     nightShiftBtn.style.color = '';
                     nightShiftBtn.style.border = '';
                     
+                    // Reset team dropdown styles
+                    teamSelect.style.background = '';
+                    teamSelect.style.color = '';
+                    teamSelect.style.border = '';
+                    teamSelect.style.pointerEvents = '';
+                    
                     const link = document.createElement('a');
                     link.download = `handover-report-${new Date().toISOString().slice(0, 10)}.png`;
                     link.href = canvas.toDataURL('image/png');
@@ -1244,6 +1360,12 @@
                     nightShiftBtn.style.color = '';
                     nightShiftBtn.style.border = '';
                     
+                    // Reset team dropdown styles
+                    teamSelect.style.background = '';
+                    teamSelect.style.color = '';
+                    teamSelect.style.border = '';
+                    teamSelect.style.pointerEvents = '';
+                    
                     showToast('Failed to capture screenshot: ' + error.message, 'error');
                 });
             }, 100);
@@ -1261,6 +1383,10 @@
                     if (data.metadata) {
                         if (data.metadata.shift === 'Night Shift') {
                             nightShiftBtn.click();
+                        }
+                        
+                        if (data.metadata.team) {
+                            teamSelect.value = data.metadata.team;
                         }
                     }
                     
